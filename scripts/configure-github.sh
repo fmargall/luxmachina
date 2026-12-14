@@ -3,7 +3,7 @@
 # .github/rulesets/ do not cover, then create or update those rulesets.
 #
 # Every change of main goes through a pull request, whose CI must pass, and is
-# merged with "Squash and merge" or "Rebase and merge"; version tags can never be
+# merged with "Squash and merge"; version tags can never be
 # moved nor deleted. The script can be run again at any time: it sets the same
 # values, and updates the rulesets that already exist instead of duplicating them.
 #
@@ -48,8 +48,10 @@ api() {
 }
 
 echo "Features, merge buttons and secret scanning"
-# Only squash and rebase merges, as in the main ruleset. The title of the pull
-# request becomes the commit message of a squash, as pull_request_template.md says
+# Only squash merges, as in the main ruleset: GitHub signs the squash commit, so
+# every commit of main is verified. "Rebase and merge" rewrites the commits
+# without signing them. The title of the pull request becomes the commit message
+# of the squash, as pull_request_template.md says
 api PATCH "" <<'EOF'
 {
     "has_issues": true,
@@ -58,7 +60,7 @@ api PATCH "" <<'EOF'
     "has_discussions": false,
     "allow_merge_commit": false,
     "allow_squash_merge": true,
-    "allow_rebase_merge": true,
+    "allow_rebase_merge": false,
     "squash_merge_commit_title": "PR_TITLE",
     "squash_merge_commit_message": "PR_BODY",
     "delete_branch_on_merge": true,
@@ -105,6 +107,39 @@ EOF
         else
             api POST "/environments/$environment/deployment-branch-policies" <<'EOF'
 {"name": "v*", "type": "tag"}
+EOF
+        fi
+    done
+fi
+
+if [[ -f .github/workflows/docs.yml ]]; then
+    echo "GitHub Pages of docs.yml"
+    # docs.yml deploys with actions/deploy-pages: the source of the site is "GitHub
+    # Actions". The source "Deploy from a branch" would run a workflow of GitHub
+    # whose actions are not pinned by SHA, which the setting above rejects
+    if gh api "repos/$repo/pages" --silent 2> /dev/null; then
+        api PUT /pages <<'EOF'
+{"build_type": "workflow"}
+EOF
+    else
+        api POST /pages <<'EOF'
+{"build_type": "workflow"}
+EOF
+    fi
+    # The github-pages environment that docs.yml deploys to: only main and the
+    # version tags can deploy to it
+    api PUT /environments/github-pages <<'EOF'
+{"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+EOF
+    for policy in main:branch v*:tag; do
+        name=${policy%:*} type=${policy#*:}
+        existing=$(gh api "repos/$repo/environments/github-pages/deployment-branch-policies" \
+            --jq ".branch_policies[] | select(.name == \"$name\" and .type == \"$type\") | .id" 2> /dev/null || true)
+        if [[ -n $existing ]]; then
+            echo "- the github-pages environment already deploys from $name ($type)"
+        else
+            api POST /environments/github-pages/deployment-branch-policies <<EOF
+{"name": "$name", "type": "$type"}
 EOF
         fi
     done
