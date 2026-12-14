@@ -1,13 +1,13 @@
 # Contributing to Lux Machina
 
 Thank you for your interest in Lux Machina! Everyone taking part in the project is
-expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+expected to follow the [Code of Conduct](https://github.com/fmargall/luxmachina/blob/main/CODE_OF_CONDUCT.md).
 
 ## Reporting Bugs and Requesting Features
 
 Open an [issue](https://github.com/fmargall/luxmachina/issues), with a minimal example reproducing the bug when
 there is one. Security vulnerabilities must not be reported in public issues: see the
-[Security Policy](SECURITY.md) instead.
+[Security Policy](https://github.com/fmargall/luxmachina/blob/main/SECURITY.md) instead.
 
 ## Setting Up a Development Environment
 
@@ -48,6 +48,21 @@ uv run pre-commit run --all-files  # linting, formatting and all the other hooks
 
 The pre-commit hooks also run on every commit, on the staged files.
 
+## Writing the Documentation
+
+The documentation is written in Markdown ([MyST](https://myst-parser.readthedocs.io/))
+in `docs/`, and built with [Sphinx](https://www.sphinx-doc.org/). The API reference is
+generated from the docstrings, in the NumPy style. Build it with:
+
+```bash
+uv sync --group docs
+uv run sphinx-build -W --keep-going -b html docs docs/_build/html
+```
+
+Then open `docs/_build/html/index.html`. Any warning fails the build, as in the CI. Once
+merged, the documentation of `main` is published on GitHub Pages under `dev/`, and the one
+of each release under its version and `stable/`.
+
 ## Managing Dependencies
 
 Add a dependency with `uv add <package>`, or a development tool with
@@ -61,8 +76,8 @@ Upgrade the locked versions with `uv lock --upgrade` (or
 
 1. Create a branch from `main`.
 2. Make your changes, with tests for any new behavior.
-3. Describe user-visible changes in [`CHANGELOG.md`](CHANGELOG.md), under `[Unreleased]`.
-4. Record a significant decision as an ADR in [`docs/adr/`](docs/adr/README.md).
+3. Describe user-visible changes in [`CHANGELOG.md`][changelog], under `[Unreleased]`.
+4. Record a significant decision as an ADR in [`docs/adr/`][adr].
 5. Check that all the checks pass, then open a pull request, and fill in its checklist.
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/),
@@ -105,4 +120,7 @@ the GitHub release.
 ## License
 
 By contributing, you agree that your contributions will be licensed under the
-[AGPL-3.0-or-later](LICENSE.txt) license of the project.
+[AGPL-3.0-or-later](https://github.com/fmargall/luxmachina/blob/main/LICENSE.txt) license of the project.
+
+[adr]: https://github.com/fmargall/luxmachina/blob/main/docs/adr/README.md
+[changelog]: https://github.com/fmargall/luxmachina/blob/main/CHANGELOG.md

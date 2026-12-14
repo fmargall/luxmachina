@@ -37,6 +37,7 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/fmargall/luxmachina"
+Documentation = "https://fmargall.github.io/luxmachina/"
 Repository = "https://github.com/fmargall/luxmachina"
 Issues = "https://github.com/fmargall/luxmachina/issues"
 Changelog = "https://github.com/fmargall/luxmachina/blob/main/CHANGELOG.md"
@@ -50,6 +51,8 @@ Changelog = "https://github.com/fmargall/luxmachina/blob/main/CHANGELOG.md"
 # and are installed with `uv sync` (or `pip install -e . --group dev`, pip >= 25.1)
 [dependency-groups]
 test = ["pytest", "pytest-cov"]
+# Installed with `uv sync --group docs`, to build the documentation of docs/
+docs = ["sphinx", "myst-parser", "pydata-sphinx-theme", "numpydoc"]
 # pyright is pinned: each release can add new errors, upgrades must be deliberate.
 # The "nodejs" extra ships Node.js as a wheel instead of downloading it at first run.
 dev = [
